@@ -26,7 +26,7 @@ Fast-forward merged the three Nov 6 commits from `claude/practical-clarke-ihmuo7
   (`1400×900`), mobile portrait (`390×844`), and mobile landscape (`844×390`)
   with 0 console/page errors. Pruned the 10 already-merged remote branches.
 - **CI (`.github/workflows/qa.yml`):** Runs `node qa/qa-check.mjs` on pushes to
-  `main` and PRs using globally installed `playwright@1.58.2` + Chromium (no
+  `main` and PRs using globally installed `playwright` + Chromium (no
   `package.json` or `node_modules` added to the repo).
 
 **Still open:** `ASK.md` (3 product calls for Justin) and E5/E6 in-scene

@@ -22,7 +22,7 @@ jobs:
 
       - name: Install Playwright and Chromium globally
         run: |
-          npm install -g playwright@1.58.2
+          npm install -g playwright
           playwright install --with-deps chromium
 
       - name: Run Playwright QA harness
