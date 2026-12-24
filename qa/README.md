@@ -150,14 +150,14 @@ harness explicitly seeds it):
    rows and never touches the outline — both panes drawing their own tree.
    In the counter-context, whose default scheme files the notch as its
    own feature, it confirms reshaping the silhouette strands the notch
-   feature "off the bead" while its tree row stays clean (no
+   feature "off the weld" while its tree row stays clean (no
    `.ftree-row.is-error` — the part is wrong, not broken); switching to the
    other scheme (the notch folded into the outline sketch) confirms the
-   "off the bead" text disappears and the tree collapses back to two rows.
+   "off the weld" text disappears and the tree collapses back to two rows.
 
 10. **E6's tree order.** E6's consequence is the ORDER of the same four
     tree rows, so its scene pass asserts the order itself: path A files
-    `Cut 1 · opening` above `Holes · screws`, path B the reverse, and in
+    `Extrude 2 · opening` above `Hole 1 · screws`, path B the reverse, and in
     compare mode both panes carry the same four rows with only the order
     differing. Geometric fallout is asserted structurally — pane A ends
     the spec change with zero breached screws while pane B shows exactly

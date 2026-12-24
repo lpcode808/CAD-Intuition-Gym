@@ -1138,7 +1138,10 @@ async function main() {
   const unitAuditSummaries = [];
   const allUnitViolations = [];
 
-  const browser = await chromium.launch();
+  const launchOpts = process.env.PLAYWRIGHT_EXECUTABLE_PATH
+    ? { executablePath: process.env.PLAYWRIGHT_EXECUTABLE_PATH }
+    : {};
+  const browser = await chromium.launch(launchOpts);
   try {
     for (const vp of VIEWPORTS) {
       console.log(`\n[qa] === viewport ${vp.label} ===`);

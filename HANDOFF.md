@@ -1,7 +1,33 @@
 # HANDOFF — CAD Intuition Gym
 
-Last updated: 2026-10-23 by Claude Code (multi-agent fresh review round —
-see directly below; v3 status breadcrumb is still at the end of this file).
+Last updated: 2026-12-24 (merged stranded `claude/practical-clarke-ihmuo7`
+review-fix branch + doc cleanup; verified 406/406 QA).
+
+## What changed in this round (2026-12-24)
+
+Fast-forward merged the three Nov 6 commits from `claude/practical-clarke-ihmuo7`
+(`cf43275`, `be240f0`, `db8b473`) into `main`, plus small housekeeping:
+
+- **Scenes & copy (`exercises.js`, `svg.js`):** E2 ghost target circles now draw
+  above the opaque plate; E4 shares one flush threshold across chip, scene, and
+  Everyday; E5 outline slip fires as a single mis-click at halfway; E5/E6 readouts
+  print exact values and E6's counter chip/scene/slider agree at every stop;
+  labels cleared off edges/extension lines (`dimV` `labelSide`); `narrowBox`
+  added on E1–E4 for portrait phone cropping.
+- **App, scoring & layout (`app.js`, `style.css`):** Restart preserves the first
+  committed guess and call; redos no longer award `"Felt the miss"`; route
+  changes shield the pointer for 400ms; 981–1180px and short landscape windows
+  use side-by-side `scene | rail` with height-aware crop fallback; focus moves to
+  new views on route changes; stepper and step heading agree (`Name + flip`).
+- **QA & docs (`qa/qa-check.mjs`, `qa/README.md`, `CLAUDE.md`):** Added optional
+  `PLAYWRIGHT_EXECUTABLE_PATH` env support to `qa-check.mjs`; updated stale `E6+`
+  → `E7+` in `CLAUDE.md` and outdated E5/E6 marker strings in `qa/README.md`.
+- **Verification:** `node qa/qa-check.mjs` passed **406/406** across desktop
+  (`1400×900`), mobile portrait (`390×844`), and mobile landscape (`844×390`)
+  with 0 console/page errors. Pruned the 10 already-merged remote branches.
+
+**Still open:** `ASK.md` (3 product calls for Justin) and E5/E6 in-scene
+feature-tree text size on 390px phones (E5/E6 cannot use `narrowBox`).
 
 ## What changed in this round (multi-agent fresh review, 2026-10-23)
 

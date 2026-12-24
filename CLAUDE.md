@@ -40,5 +40,5 @@ copy work. Update `HANDOFF.md` every round: what changed, what remains.
 - Progress in `localStorage` only (`cad-gym.v1` progress, `cad-gym.unit`
   units — inches by default, `cad-gym.layer` CAD/Everyday view,
   `cad-gym.badges` earned badges).
-- No new exercise (E6+) or scope beyond the current approved `_planning/`
+- No new exercise (E7+) or scope beyond the current approved `_planning/`
   scope doc without Justin's explicit sign-off.
