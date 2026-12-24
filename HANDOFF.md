@@ -28,6 +28,8 @@ Fast-forward merged the three Nov 6 commits from `claude/practical-clarke-ihmuo7
 - **CI (`.github/workflows/qa.yml`):** Runs `node qa/qa-check.mjs` on pushes to
   `main` and PRs using globally installed `playwright` + Chromium (no
   `package.json` or `node_modules` added to the repo).
+- **Agent notes (`AGENTS.md`):** Documented `.github/workflows/qa.yml` and the
+  4-repo suite boundary (`CAD-History`, `CAD-in-the-Cloud`, `cad-via-code`).
 
 **Still open:** `ASK.md` (3 product calls for Justin) and E5/E6 in-scene
 feature-tree text size on 390px phones (E5/E6 cannot use `narrowBox`).

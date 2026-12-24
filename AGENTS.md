@@ -24,7 +24,16 @@ Hard rules:
 - Copy stays plain-language-first, CAD-term-second.
 - Progress stays in browser `localStorage` only.
 
-Before declaring done, run the app in a browser at desktop and mobile widths, complete all available exercises, check there are no console errors, and update `HANDOFF.md` with what changed and what remains. `node qa/qa-check.mjs` automates most of that bar (full E1–E6 loop at both widths, zero-console-error check, and the unit-copy staleness audit — see the authoring contract at the top of `exercises.js`); run it after any change, but it doesn't replace looking at the app yourself for visual/copy work.
+Before declaring done, run the app in a browser at desktop and mobile widths, complete all available exercises, check there are no console errors, and update `HANDOFF.md` with what changed and what remains. `node qa/qa-check.mjs` automates most of that bar (full E1–E6 loop at both widths, zero-console-error check, and the unit-copy staleness audit — see the authoring contract at the top of `exercises.js`), and `.github/workflows/qa.yml` runs it automatically on pushes to `main` and PRs; run it after any change, but it doesn't replace looking at the app yourself for visual/copy work.
+
+## Sibling repos (keep separate)
+
+This repo is part of a 4-repo CAD suite — keep them separate rather than merging:
+
+- **`CAD-Intuition-Gym` (this repo, public):** GUI parametric modeling judgment transferring to Onshape (*"model your intent, not your accident"*).
+- **`CAD-History` (public):** foundational K–12 curve math explorable (pixels vs. vectors, parametric `u` dial, Bezier control points).
+- **`CAD-in-the-Cloud` (private repo, public Pages):** archival R&D log of 27+ real agentic CAD/3D-printing builds and a scrubbed 20-project showcase.
+- **`cad-via-code` (public):** distilled code-first CAD playbook and agent lookup KB (`lessons.json`).
 
 ## Questions for Justin — `ASK.md`
 
