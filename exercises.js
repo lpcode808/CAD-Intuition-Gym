@@ -780,8 +780,7 @@ function e5MainScene(stage, { t, path }) {
       ? [{ label: 'Sketch 1 · outline' }, { label: 'Extrude 1' },
          { label: 'Sketch 2 · holes', state: 'active' }, { label: 'Extrude 2 · cut' }]
       : [{ label: 'Sketch 1 · outline' }, { label: 'Extrude 1' }];
-  const anchors = featureTree(stage, 14, 30, rows);
-  if (path === null) sceneLabel(stage, 14, 92, '+ four holes — where?', 'muted', 'start');
+  const anchors = featureTree(stage, 14, 30, rows, path === null ? '+ four holes — where?' : '');
 
   // The plate — on path a its right edge slides in: the width got the wrong number.
   svgEl('rect', { x: left, y: top, width: Wpx - gpx, height: Hpx, class: 'part' }, stage);
@@ -949,7 +948,7 @@ const e5MainEveryday = {
           svgEl('circle', { cx: x, cy: y, r: r * (1 - t), class: 'hole' }, g);
         });
       }
-      if (t > 0.02) edSay(stage, 280, 284, 'Peeled off the old notes — the sheet never noticed', 'good');
+      if (t > 0.02) edSay(stage, 340, 284, 'Peeled off the old notes — the sheet never noticed', 'good');
       return;
     }
 
@@ -964,7 +963,7 @@ const e5MainEveryday = {
       svgEl('ellipse', {
         cx: sx, cy, rx: gpx / 2 + 7, ry: 30, transform: `rotate(-6 ${sx} ${cy})`, class: 'ed-smudge',
       }, stage);
-      edSay(stage, 280, 284, 'One slip while redoing the marks trimmed the sheet’s edge', 'bad');
+      edSay(stage, 340, 284, 'One slip while redoing the marks trimmed the sheet’s edge', 'bad');
     }
   },
 };
@@ -1014,8 +1013,7 @@ function e6MainScene(stage, { t, path }) {
       ? [{ label: 'Sketch 1 · faceplate' }, { label: 'Extrude 1' },
          { label: 'Hole 1 · screws' }, { label: 'Extrude 2 · opening', state: 'active' }]
       : [{ label: 'Sketch 1 · faceplate' }, { label: 'Extrude 1' }];
-  const anchors = featureTree(stage, 14, 30, rows);
-  if (path === null) sceneLabel(stage, 14, 92, '+ an opening and two screws — which order?', 'muted', 'start');
+  const anchors = featureTree(stage, 14, 30, rows, path === null ? '+ an opening and two screws — which order?' : '');
 
   // The plate with the connector opening notched out of its right edge.
   svgEl('path', {
@@ -1208,9 +1206,9 @@ const e6MainEveryday = {
     }
 
     if (path === 'a' && t > 0.02) {
-      edSay(stage, SCENE_W / 2, 286, 'The cord clip rides along with the notch', 'good');
+      edSay(stage, 340, 286, 'The cord clip rides along with the notch', 'good');
     } else if (breached) {
-      edSay(stage, SCENE_W / 2, 286, 'The bigger notch chewed through the clip’s screws', 'bad');
+      edSay(stage, 340, 286, 'The bigger notch chewed through the clip’s screws', 'bad');
     }
   },
 };
@@ -1238,9 +1236,9 @@ const e6CounterEveryday = {
     }, stage);
 
     if (bad) {
-      edSay(stage, SCENE_W / 2, 284, 'Moving the ring dragged the name off center', 'bad');
+      edSay(stage, 340, 284, 'Moving the ring dragged the name off center', 'bad');
     } else {
-      edSay(stage, SCENE_W / 2, 284, t > 0.02 ? 'The name stays centered wherever the ring goes' : 'The name sits dead center', 'good');
+      edSay(stage, 340, 284, t > 0.02 ? 'The name stays centered wherever the ring goes' : 'The name sits dead center', 'good');
     }
   },
 };
@@ -1959,6 +1957,7 @@ const EXERCISES = [
     },
 
     scene: e5MainScene,
+    narrowBox: '156 6 364 290',   // crops out SVG feature tree when HTML .ftree-strip is shown
     everyday: e5MainEveryday,
 
     outcome(path, t) {
@@ -2029,6 +2028,7 @@ const EXERCISES = [
       body: 'A one-off spacer bracket, shipping Friday, never to be opened again. Its silhouette has a notch that clears a lump of weld on the frame — and the notch isn’t a bolt-on decision, it is the silhouette. One last request lands: reshape the whole thing for where the weld ended up.',
       defaultPath: 'b',
       scene: e5CounterScene,
+      narrowBox: '164 6 356 288',
       everyday: e5CounterEveryday,
       sliderLabel: 'Reshape the silhouette',
       format: (t) => `${Math.round(t * 100)}% toward the new shape`,
@@ -2129,6 +2129,7 @@ const EXERCISES = [
     },
 
     scene: e6MainScene,
+    narrowBox: '154 6 366 290',   // crops out SVG feature tree when HTML .ftree-strip is shown
     everyday: e6MainEveryday,
 
     outcome(path, t) {
@@ -2201,6 +2202,7 @@ const EXERCISES = [
       body: 'A nameplate: one mounting hole near the left end, one engraved label that must sit dead center. The downstream habit is ready to “organize” this — chain the label to the hole so the tree reads connected. Then a request lands: move the hole in toward the middle.',
       defaultPath: 'a',
       scene: e6CounterScene,
+      narrowBox: '158 6 362 288',
       everyday: e6CounterEveryday,
       sliderLabel: 'Move the hole',
       format: (t) => `${fmtLen(30 * t)} toward center`,

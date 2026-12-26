@@ -508,23 +508,25 @@ function renderPlayer(ex) {
       const wrap = h('div', { class: 'compare' });
       for (const p of ['a', 'b']) {
         const { svg, stage } = makeSceneSvg();
+        const strip = h('div', { class: 'ftree-strip', hidden: true });
         const chip = h('div', { class: 'outcome-chip' });
         wrap.append(h('figure', { class: 'pane' },
           h('figcaption', { class: 'pane-cap' },
             h('span', { class: 'pane-key' }, p.toUpperCase()),
             ex.paths[p].label),
-          svg, chip));
-        refs.panes[p] = { svg, stage, chip };
+          strip, svg, chip));
+        refs.panes[p] = { svg, stage, strip, chip };
       }
       refs.viewport.replaceChildren(...[layerBar(), wrap].filter(Boolean));
     } else {
       const { svg, stage } = makeSceneSvg();
+      const strip = h('div', { class: 'ftree-strip', hidden: true });
       const chip = h('div', { class: 'outcome-chip' });
-      refs.single = { svg, stage, chip };
-      refs.viewport.replaceChildren(...[layerBar(), svg, chip].filter(Boolean));
+      refs.single = { svg, stage, strip, chip };
+      refs.viewport.replaceChildren(...[layerBar(), strip, svg, chip].filter(Boolean));
     }
-    fitScenes();
     drawScenes();
+    fitScenes();
   }
 
   // A scene drawn narrower than 480px crops to its exercise's narrowBox (when
@@ -536,15 +538,30 @@ function renderPlayer(ex) {
     const vp = refs.body.querySelector('.viewport-panel');
     const beside = !!box && getComputedStyle(vp).position === 'sticky' && !overRail(vp);
     const [, , bw, bh] = box ? box.split(' ').map(Number) : [];
-    for (const svg of refs.viewport.querySelectorAll('svg.scene')) {
+    const pairs = refs.panes
+      ? ['a', 'b'].map((p) => refs.panes[p])
+      : refs.single ? [refs.single] : [];
+    for (const { svg, strip } of pairs) {
       const { width: w, height: h } = svg.getBoundingClientRect();
+      const hasFtree = svg.classList.contains('has-ftree');
       let crop = !!box && w < 480;
       if (crop && beside) {
-        const uncropped = vp.offsetHeight - h + (w * SCENE_H) / SCENE_W;   // independent of today's viewBox
-        crop = uncropped + w * (bh / bw - SCENE_H / SCENE_W) <= window.innerHeight - 8;
+        const stripNow = strip && !strip.hidden ? strip.offsetHeight : 0;
+        let stripNext = 0;
+        if (hasFtree && strip) {
+          const wasHidden = strip.hidden;
+          strip.hidden = false;
+          stripNext = strip.offsetHeight;
+          strip.hidden = wasHidden;
+        }
+        const uncropped = vp.offsetHeight - h - stripNow + (w * SCENE_H) / SCENE_W;   // independent of today's viewBox
+        crop = uncropped + stripNext + w * (bh / bw - SCENE_H / SCENE_W) <= window.innerHeight - 8;
       }
       const vb = crop ? box : `0 0 ${SCENE_W} ${SCENE_H}`;
       if (svg.getAttribute('viewBox') !== vb) svg.setAttribute('viewBox', vb);
+      const showStrip = crop && hasFtree && !!strip;
+      if (strip) strip.hidden = !showStrip;
+      svg.classList.toggle('is-ftree-cropped', showStrip);
     }
   }
 
@@ -580,8 +597,10 @@ function renderPlayer(ex) {
 
   /* Under → CAD scene → over. The CAD drawing stays on top as the trace.
      `name` says what the scene shows; the chip after it gives the verdict. */
-  function paintScene({ svg, stage }, sceneFn, def, opts, name) {
+  function paintScene({ svg, stage, strip }, sceneFn, def, opts, name) {
     clearNode(stage);
+    svg._ftreeRows = null;
+    svg._ftreeNote = '';
     const everyday = getLayer() === 'everyday' && def ? def : null;
     svg.classList.toggle('is-everyday', !!everyday);
     svg.classList.toggle('is-trace', !!(everyday && everyday.trace));
@@ -596,6 +615,25 @@ function renderPlayer(ex) {
       : name);
     if (everyday && everyday.under) everyday.under(svgEl('g', { class: 'ed-under' }, stage), opts);
     sceneFn(svgEl('g', { class: 'cad' }, stage), opts);
+    const hasFtree = Array.isArray(svg._ftreeRows) && svg._ftreeRows.length > 0;
+    svg.classList.toggle('has-ftree', hasFtree);
+    if (strip) {
+      if (hasFtree) {
+        const head = h('div', { class: 'ftree-strip-head' },
+          h('span', { class: 'ftree-strip-title' }, 'Feature tree'),
+          svg._ftreeNote ? h('span', { class: 'ftree-strip-note' }, svg._ftreeNote) : null);
+        const list = h('ol', { class: 'ftree-strip-list' },
+          svg._ftreeRows.map((row) =>
+            h('li', { class: 'ftree-strip-row' + (row.state ? ` is-${row.state}` : '') },
+              h('span', { class: 'ftree-strip-dot', 'aria-hidden': 'true' }),
+              h('span', { class: 'ftree-strip-label' }, row.label),
+              row.state === 'error' ? h('span', { class: 'ftree-strip-glyph', 'aria-hidden': 'true' }, '!') : null)));
+        strip.replaceChildren(head, list);
+      } else {
+        strip.replaceChildren();
+        strip.hidden = true;
+      }
+    }
     if (everyday && everyday.over) {
       const over = svgEl('g', { class: 'ed-over' }, stage);
       everyday.over(over, opts);

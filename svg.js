@@ -170,11 +170,16 @@ function sceneLabel(parent, x, y, text, cls = '', anchor = 'middle') {
    Onshape's red; never for a feature that rebuilds but lands in the wrong place).
    Returns one { x, y } anchor per row (right edge, mid-height) so a leader
    line can tie the edited row to the geometry it puts on the table. */
-function featureTree(parent, x, y, rows) {
+function featureTree(parent, x, y, rows, note = '') {
   const ROW_W = 146, ROW_H = 21, GAP = 4;
+  const svg = parent.ownerSVGElement;
+  if (svg) {
+    svg._ftreeRows = rows;
+    svg._ftreeNote = note;
+  }
   const g = svgEl('g', { class: 'ftree' }, parent);
   sceneLabel(g, x, y - 8, 'feature tree', 'muted', 'start');
-  return rows.map((row, i) => {
+  const anchors = rows.map((row, i) => {
     const ry = y + i * (ROW_H + GAP);
     const state = row.state ? ` is-${row.state}` : '';
     const r = svgEl('g', { class: `ftree-row${state}` }, g);
@@ -186,6 +191,10 @@ function featureTree(parent, x, y, rows) {
     }
     return { x: x + ROW_W, y: ry + ROW_H / 2 };
   });
+  if (note) {
+    sceneLabel(g, x, y + rows.length * (ROW_H + GAP) + 12, note, 'muted', 'start');
+  }
+  return anchors;
 }
 
 /* Curved leader tying an edited tree row to its edit scope in the geometry. */

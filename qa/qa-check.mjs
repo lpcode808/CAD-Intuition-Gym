@@ -262,6 +262,7 @@ async function runE5SceneChecks(browser, vp, collectors) {
 
   const editScopeCount = await page.locator('.viewport svg .edit-scope').count();
   rec(checks, `[${vp.label}] e5: an edit-scope halo marks what path A's edit can touch`, editScopeCount > 0, `edit-scope=${editScopeCount}`);
+  await checkFtreeStrip(page, page.locator('.viewport'), vp, checks, 'e5 single');
 
   /* drive the rework through, then compare — pane A (one shared sketch)
      gouges the outline; pane B (holes on their own feature) never does */
@@ -286,6 +287,8 @@ async function runE5SceneChecks(browser, vp, collectors) {
   const paneAFtree = await paneA.locator('svg .ftree').count();
   const paneBFtree = await paneB.locator('svg .ftree').count();
   rec(checks, `[${vp.label}] e5: both compare panes draw their own feature tree`, paneAFtree >= 1 && paneBFtree >= 1, `paneA ftree=${paneAFtree} paneB ftree=${paneBFtree}`);
+  await checkFtreeStrip(page, paneA, vp, checks, 'e5 compare A');
+  await checkFtreeStrip(page, paneB, vp, checks, 'e5 compare B');
 
   await compareBtn.click(); // back to one view before continuing
   await page.locator('.viewport .compare').waitFor({ state: 'detached' });
@@ -315,8 +318,52 @@ async function runE5SceneChecks(browser, vp, collectors) {
   const rowCountAfter = await page.locator('.viewport svg .ftree-row').count();
   rec(checks, `[${vp.label}] e5 counter: scheme A's tree collapses back to two rows`, rowCountAfter === 2, `rows=${rowCountAfter}`);
 
+  await checkFtreeStrip(page, page.locator('.viewport'), vp, checks, 'e5 counter A');
+
   await ctx.close();
   return checks;
+}
+
+async function checkFtreeStrip(page, container, vp, checks, label) {
+  const info = await container.evaluate((el) => {
+    const strip = el.querySelector('.ftree-strip');
+    const svg = el.querySelector('svg.scene');
+    const svgW = svg ? svg.getBoundingClientRect().width : 0;
+    const stripRows = [...(strip?.querySelectorAll('.ftree-strip-row') || [])].map((r) => ({
+      text: r.querySelector('.ftree-strip-label')?.textContent || '',
+      active: r.classList.contains('is-active'),
+      error: r.classList.contains('is-error'),
+      fontSize: parseFloat(getComputedStyle(r).fontSize),
+    }));
+    const svgRows = [...(svg?.querySelectorAll('.ftree-row') || [])].map((r) => ({
+      text: r.querySelector('.ftree-text')?.textContent || '',
+      active: r.classList.contains('is-active'),
+      error: r.classList.contains('is-error'),
+    }));
+    return {
+      hasStrip: !!strip,
+      hidden: strip ? strip.hidden : true,
+      cropped: svg ? svg.classList.contains('is-ftree-cropped') : false,
+      svgW,
+      stripRows,
+      svgRows,
+    };
+  });
+  const expectStrip = info.svgW < 480;
+  if (expectStrip) {
+    rec(checks, `[${vp.label}] ${label}: HTML feature-tree strip is shown when cropped`,
+      info.hasStrip && !info.hidden && info.cropped, `svgW=${Math.round(info.svgW)} hidden=${info.hidden} cropped=${info.cropped}`);
+    const match = info.stripRows.length === info.svgRows.length && info.stripRows.every((r, i) =>
+      r.text === info.svgRows[i].text && r.active === info.svgRows[i].active && r.error === info.svgRows[i].error);
+    rec(checks, `[${vp.label}] ${label}: HTML feature-tree strip matches SVG rows and states`,
+      match, `strip=${JSON.stringify(info.stripRows)} svg=${JSON.stringify(info.svgRows)}`);
+    const minFont = Math.min(...info.stripRows.map((r) => r.fontSize));
+    rec(checks, `[${vp.label}] ${label}: HTML feature-tree row font-size >= 11px`,
+      info.stripRows.length > 0 && minFont >= 11, `minFont=${minFont}px`);
+  } else {
+    rec(checks, `[${vp.label}] ${label}: HTML feature-tree strip stays hidden when uncropped`,
+      info.hasStrip && info.hidden && !info.cropped, `svgW=${Math.round(info.svgW)} hidden=${info.hidden} cropped=${info.cropped}`);
+  }
 }
 
 /* E6's consequence is the tree's ORDER: the same four rows appear in both
@@ -359,6 +406,7 @@ async function runE6SceneChecks(browser, vp, collectors) {
   const aHolesIdx = rowTextsA.findIndex((s) => /Hole 1/.test(s));
   rec(checks, `[${vp.label}] e6: path A files the opening ABOVE the screws (screws downstream)`,
     aCutIdx !== -1 && aHolesIdx !== -1 && aCutIdx < aHolesIdx, `cut@${aCutIdx} holes@${aHolesIdx}`);
+  await checkFtreeStrip(page, page.locator('.viewport'), vp, checks, 'e6 single');
 
   /* drive the spec change through, then compare — the SAME four rows in each
      pane, opposite order; only pane B's screws get swallowed */
@@ -390,6 +438,8 @@ async function runE6SceneChecks(browser, vp, collectors) {
   const chipB = await paneB.locator('.outcome-chip').innerText();
   rec(checks, `[${vp.label}] e6: pane A's chip reports the gap held`, chipA.includes('gap held'), `chipA="${chipA}"`);
   rec(checks, `[${vp.label}] e6: pane B's chip reports the break into the screws`, chipB.includes('into the screws'), `chipB="${chipB}"`);
+  await checkFtreeStrip(page, paneA, vp, checks, 'e6 compare A');
+  await checkFtreeStrip(page, paneB, vp, checks, 'e6 compare B');
 
   await compareBtn.click(); // back to one view before continuing
   await page.locator('.viewport .compare').waitFor({ state: 'detached' });
@@ -413,6 +463,7 @@ async function runE6SceneChecks(browser, vp, collectors) {
 
   const counterRows = await page.locator('.viewport svg .ftree-row').count();
   rec(checks, `[${vp.label}] e6 counter: the tree keeps the same four rows — no false reorganizing`, counterRows === 4, `rows=${counterRows}`);
+  await checkFtreeStrip(page, page.locator('.viewport'), vp, checks, 'e6 counter B');
 
   await ctx.close();
   return checks;

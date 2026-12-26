@@ -849,6 +849,87 @@ button.step-btn:hover { border-color: var(--border-strong); color: var(--ink); }
 .ftree-row.is-error .ftree-text { fill: var(--bad); font-weight: 600; }
 .ftree-row.is-error .ftree-dot { fill: var(--bad); }
 .ftree-glyph { font-family: var(--mono); font-size: 12px; font-weight: 700; fill: var(--bad); }
+.scene.is-ftree-cropped .ftree,
+.scene.is-ftree-cropped .leader { opacity: 0; }
+.ftree-strip {
+  background: var(--panel-2);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 6px 8px;
+  margin-bottom: 6px;
+}
+.ftree-strip-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 2px 8px;
+  margin-bottom: 4px;
+  font-family: var(--mono);
+  font-size: 10.5px;
+  color: var(--faint);
+}
+.ftree-strip-title {
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+.ftree-strip-note { color: var(--muted); }
+.ftree-strip-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px;
+}
+.ftree-strip-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  padding: 3px 4px;
+  border: 1px solid var(--border-strong);
+  border-radius: 4px;
+  background: var(--panel);
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 11px;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+}
+.ftree-strip-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 1.5px;
+  background: var(--faint);
+  flex: none;
+}
+.ftree-strip-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ftree-strip-row.is-active {
+  background: var(--scope-soft);
+  border-color: var(--scope);
+  color: var(--scope);
+  font-weight: 600;
+}
+.ftree-strip-row.is-active .ftree-strip-dot { background: var(--scope); }
+.ftree-strip-row.is-error {
+  background: var(--bad-soft);
+  border-color: var(--bad);
+  color: var(--bad);
+  font-weight: 600;
+}
+.ftree-strip-row.is-error .ftree-strip-dot { background: var(--bad); }
+.ftree-strip-glyph {
+  margin-left: auto;
+  font-weight: 700;
+  color: var(--bad);
+  flex: none;
+}
 .edit-scope { fill: rgba(108, 85, 200, 0.07); stroke: var(--scope); stroke-width: 1.1; stroke-dasharray: 6 4; }
 .scope-label {
   font-family: var(--mono);
@@ -1032,12 +1113,20 @@ button.step-btn:hover { border-color: var(--border-strong); color: var(--ink); }
   .ed-say {
     font-size: 14px;
   }
+  /* E5/E6 narrowBox crops from 520 → ~364 viewBox units (~1.43× zoom), so
+     full-width captions stay legible without bumping them past the edges. */
+  .scene.is-ftree-cropped .scope-label {
+    font-size: 10px;
+  }
+  .scene.is-ftree-cropped .ed-say {
+    font-size: 10.5px;
+  }
 }
 
 /* Windows contrast themes drop backgrounds and shadows, which is all that
    marks a selected option or segment — give them a cue that survives. */
 @media (forced-colors: active) {
-  .option.is-selected, .seg.is-on { outline: 2px solid Highlight; outline-offset: -3px; }
+  .option.is-selected, .seg.is-on, .ftree-strip-row.is-active, .ftree-strip-row.is-error { outline: 2px solid Highlight; outline-offset: -2px; }
   .seg.is-on, .option.is-selected .option-label { font-weight: 700; }
   .option.is-selected:focus-visible { outline: 4px double Highlight; outline-offset: 2px; }
   .seg.is-on:focus-visible { outline: 4px double Highlight; outline-offset: -6px; }

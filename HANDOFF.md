@@ -1,7 +1,34 @@
 # HANDOFF — CAD Intuition Gym
 
-Last updated: 2026-12-24 (merged stranded `claude/practical-clarke-ihmuo7`
-review-fix branch + doc cleanup; verified 406/406 QA).
+Last updated: 2026-12-25 (added HTML `.ftree-strip` + `narrowBox` cropping for
+E5/E6 on narrow viewports; verified 446/446 QA).
+
+## What changed in this round (2026-12-25)
+
+Closed the open E5/E6 narrow-viewport feature-tree legibility item:
+
+- **Feature-tree strip (`svg.js`, `app.js`, `style.css`):** `featureTree()` now
+  exposes `rows` and optional `note` on the owner SVG. When a scene renders
+  narrower than 480px and crops to `narrowBox` (390px phones and 1400×900
+  side-by-side compare panes, which are ~451px wide), `app.js` renders a compact
+  2-column HTML `.ftree-strip` above the SVG (11px mono, matching active/error
+  states and forced-colors outlines) and hides the cropped SVG `.ftree` and
+  `.leader` with `.scene.is-ftree-cropped`. `fitScenes()` accounts for strip
+  height when deciding whether to crop beside the rail in short landscape
+  windows (`844×390`).
+- **E5/E6 `narrowBox` & captions (`exercises.js`, `style.css`):** Added
+  `narrowBox` to E5 main (`156 6 364 290`), E5 counter (`164 6 356 288`), E6
+  main (`154 6 366 290`), and E6 counter (`158 6 362 288`); moved the E5/E6
+  pre-choice tree notes into `featureTree()`; centered E5/E6 Everyday `edSay`
+  captions on `x = 340` so they stay inside the crop; scaled `.scope-label` and
+  `.ed-say` cleanly inside cropped narrow scenes so nothing clips.
+- **QA (`qa/qa-check.mjs`):** Added `checkFtreeStrip()` across E5/E6 single,
+  compare, and counter views at both `1400×900` and `390×844` (verifying strip
+  visibility whenever `svgW < 480`, hidden state when uncropped, exact row/state
+  parity with the SVG tree, and `font-size >= 11px`). Result: **446/446** pass,
+  0 console/page errors, visually inspected at `390×844` and `1400×900`.
+
+**Still open:** `ASK.md` (3 product calls for Justin).
 
 ## What changed in this round (2026-12-24)
 
